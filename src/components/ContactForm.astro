@@ -1,0 +1,467 @@
+---
+/**
+ * Contact form, delivered by Web3Forms (https://web3forms.com).
+ *
+ * - Works without JavaScript: the form posts to Web3Forms, which redirects
+ *   back to /contact/thank-you/.
+ * - With JavaScript: validates in the browser, sends in the background and
+ *   shows success/error messages without leaving the page.
+ *
+ * The access key comes from the PUBLIC_WEB3FORMS_KEY environment variable.
+ * It is safe to expose: it can only send submissions to your inbox.
+ */
+import { getServices } from '../lib/content';
+
+const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+if (!accessKey) {
+  console.warn(
+    '[contact form] PUBLIC_WEB3FORMS_KEY is not set. The form will not send. See README.md.',
+  );
+}
+
+const services = await getServices();
+const redirectUrl = new URL('/contact/thank-you/', Astro.site).href;
+---
+
+<form
+  id="contact-form"
+  class="form"
+  action="https://api.web3forms.com/submit"
+  method="POST"
+  data-configured={accessKey ? 'true' : 'false'}
+>
+  {
+    import.meta.env.DEV && !accessKey && (
+      <p class="form__dev-warning">
+        Developer note: PUBLIC_WEB3FORMS_KEY is not set, so this form will not send. Add it to a
+        <code>.env</code> file (see README).
+      </p>
+    )
+  }
+
+  <input type="hidden" name="access_key" value={accessKey} />
+  <input type="hidden" name="subject" value="New website inquiry: Harleigh Dover" />
+  <input type="hidden" name="from_name" value="Harleigh Dover website" />
+  <input type="hidden" name="redirect" value={redirectUrl} />
+
+  <!-- Honeypot: hidden from people and assistive tech; bots tend to fill it in. -->
+  <div class="form__hp" aria-hidden="true">
+    <label for="botcheck">Leave this box unchecked</label>
+    <input type="checkbox" id="botcheck" name="botcheck" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <p class="form__intro">Fields marked <span class="req" aria-hidden="true">*</span> are required.</p>
+
+  <div class="form__row">
+    <div class="field">
+      <label for="name">Full name <span class="req" aria-hidden="true">*</span></label>
+      <input
+        id="name"
+        name="name"
+        type="text"
+        autocomplete="name"
+        required
+        maxlength="120"
+        aria-describedby="name-error"
+      />
+      <p class="field__error" id="name-error" hidden></p>
+    </div>
+
+    <div class="field">
+      <label for="email">Email <span class="req" aria-hidden="true">*</span></label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        inputmode="email"
+        required
+        maxlength="200"
+        aria-describedby="email-error"
+      />
+      <p class="field__error" id="email-error" hidden></p>
+    </div>
+  </div>
+
+  <div class="form__row">
+    <div class="field">
+      <label for="phone">Phone <span class="optional">(optional)</span></label>
+      <input
+        id="phone"
+        name="phone"
+        type="tel"
+        autocomplete="tel"
+        inputmode="tel"
+        maxlength="30"
+        aria-describedby="phone-error"
+      />
+      <p class="field__error" id="phone-error" hidden></p>
+    </div>
+
+    <div class="field">
+      <label for="service">Service needed <span class="req" aria-hidden="true">*</span></label>
+      <select id="service" name="service" required aria-describedby="service-error">
+        <option value="">Choose a service…</option>
+        {
+          services.map((s) => (
+            <option value={s.data.title} data-slug={s.id}>
+              {s.data.title}
+            </option>
+          ))
+        }
+        <option value="Not sure / something else">Not sure / something else</option>
+      </select>
+      <p class="field__error" id="service-error" hidden></p>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="message">How can we help? <span class="req" aria-hidden="true">*</span></label>
+    <textarea
+      id="message"
+      name="message"
+      rows="6"
+      required
+      minlength="10"
+      maxlength="5000"
+      aria-describedby="message-note message-error"></textarea>
+    <p class="field__note" id="message-note">
+      <strong>Please don't include sensitive information</strong> such as Social Security numbers,
+      tax ID numbers, bank or account numbers. We'll set up a secure way to share documents once we're
+      working together.
+    </p>
+    <p class="field__error" id="message-error" hidden></p>
+  </div>
+
+  <p class="form__consent">
+    By sending this form you agree to us contacting you about your inquiry, as described in our <a
+      href="/privacy-policy/">privacy policy</a
+    >. Sending a message does not create a client relationship. See our <a href="/disclaimer/"
+      >disclaimer</a
+    >.
+  </p>
+
+  <div class="form__actions">
+    <button type="submit" class="btn btn--primary">Send message</button>
+  </div>
+
+  <div id="form-status" class="form__status" role="status" tabindex="-1" hidden></div>
+</form>
+
+<script>
+  type Validator = (value: string) => string;
+
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+
+  if (form) {
+    // Use our own accessible messages instead of the browser's bubbles.
+    form.noValidate = true;
+
+    const status = form.querySelector<HTMLDivElement>('#form-status')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const buttonLabel = button.textContent ?? 'Send message';
+    const select = form.querySelector<HTMLSelectElement>('#service')!;
+    let attempted = false;
+
+    // Pre-select a service from links like /contact/?service=bookkeeping
+    const wanted = new URLSearchParams(window.location.search).get('service');
+    if (wanted) {
+      const match = Array.from(select.options).find((o) => o.dataset.slug === wanted);
+      if (match) select.value = match.value;
+    }
+
+    const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    // SSN (123-45-6789 / 123456789) or EIN (12-3456789) shaped numbers
+    const SENSITIVE = /\b\d{3}[- ]?\d{2}[- ]?\d{4}\b|\b\d{2}-\d{7}\b/;
+
+    const validators: Record<string, Validator> = {
+      name: (v) => (v.trim() ? '' : 'Please enter your name.'),
+      email: (v) =>
+        !v.trim()
+          ? 'Please enter your email address.'
+          : EMAIL.test(v.trim())
+            ? ''
+            : 'Please enter a valid email address, like name@example.com.',
+      phone: (v) => {
+        if (!v.trim()) return '';
+        const digits = v.replace(/\D/g, '');
+        return /^[\d\s()+.-]+$/.test(v) && digits.length >= 7 && digits.length <= 15
+          ? ''
+          : 'Please enter a valid phone number, or leave this blank.';
+      },
+      service: (v) => (v ? '' : 'Please choose the service you need.'),
+      message: (v) => {
+        if (v.trim().length < 10) return 'Please tell us a little more (at least 10 characters).';
+        if (SENSITIVE.test(v))
+          return 'Your message seems to contain a Social Security or tax ID number. Please remove it before sending.';
+        return '';
+      },
+    };
+
+    type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+    const fields = Object.keys(validators).map(
+      (name) => form.elements.namedItem(name) as Field,
+    );
+
+    const setError = (field: Field, message: string) => {
+      const error = document.getElementById(`${field.id}-error`);
+      if (!error) return;
+      error.textContent = message;
+      error.hidden = !message;
+      if (message) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+    };
+
+    const validate = (field: Field) => {
+      const message = validators[field.name]?.(field.value) ?? '';
+      setError(field, message);
+      return !message;
+    };
+
+    const showStatus = (kind: 'success' | 'error', html: string, focus = true) => {
+      status.className = `form__status form__status--${kind}`;
+      status.innerHTML = html;
+      status.hidden = false;
+      if (focus) status.focus();
+    };
+
+    fields.forEach((field) => {
+      // After the first submit attempt, re-check as the visitor fixes things.
+      field.addEventListener('input', () => attempted && validate(field));
+      field.addEventListener('blur', () => attempted && validate(field));
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      attempted = true;
+      status.hidden = true;
+
+      const invalid = fields.filter((f) => !validate(f));
+      if (invalid.length) {
+        invalid[0].focus();
+        return;
+      }
+
+      const data = new FormData(form);
+
+      // Honeypot ticked: almost certainly a bot. Pretend all is well.
+      if (data.get('botcheck')) {
+        form.reset();
+        showStatus('success', '<p><strong>Thank you.</strong> Your message has been sent.</p>');
+        return;
+      }
+
+      if (form.dataset.configured !== 'true') {
+        showStatus(
+          'error',
+          '<p><strong>Sorry, the form isn’t available right now.</strong> Please email or call us using the details on this page.</p>',
+        );
+        return;
+      }
+
+      data.delete('redirect'); // only used when JavaScript is off
+      button.disabled = true;
+      button.textContent = 'Sending…';
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(Object.fromEntries(data)),
+        });
+        const result = await response.json().catch(() => ({}));
+
+        if (response.ok && result.success) {
+          form.reset();
+          attempted = false;
+          showStatus(
+            'success',
+            '<p><strong>Thank you, your message has been sent.</strong> We’ll get back to you within one business day.</p>',
+          );
+        } else {
+          throw new Error(result.message || `HTTP ${response.status}`);
+        }
+      } catch (error) {
+        console.error('Contact form error:', error);
+        showStatus(
+          'error',
+          '<p><strong>Sorry, your message couldn’t be sent.</strong> Please try again in a moment, or email or call us using the details on this page.</p>',
+        );
+      } finally {
+        button.disabled = false;
+        button.textContent = buttonLabel;
+      }
+    });
+  }
+</script>
+
+<style>
+  .form {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .form__intro,
+  .form__consent {
+    margin: 0;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .form__row {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  @media (min-width: 40em) {
+    .form__row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+  }
+
+  .field label {
+    font-weight: 600;
+  }
+
+  .req {
+    color: var(--wine);
+  }
+
+  .optional {
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.65rem 0.8rem;
+    font: inherit;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--grey); /* 3.1:1 against white: meets non-text contrast */
+    border-radius: var(--radius);
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 9rem;
+  }
+
+  .field select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23550115' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+  }
+
+  .field input:hover,
+  .field select:hover,
+  .field textarea:hover {
+    border-color: var(--text-muted);
+  }
+
+  .field input:focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible {
+    outline: 3px solid var(--wine);
+    outline-offset: 1px;
+    border-color: var(--wine);
+  }
+
+  .field [aria-invalid='true'] {
+    border: 2px solid var(--error);
+  }
+
+  .field__note {
+    margin: 0;
+    padding: 0.75rem 0.9rem;
+    font-size: var(--step--1);
+    background: var(--wine-tint);
+    border-left: 3px solid var(--wine);
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+
+  .field__error {
+    margin: 0;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--error);
+  }
+
+  .field__error::before {
+    content: '⚠ ';
+  }
+
+  .form__hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form__actions .btn {
+    width: 100%;
+  }
+
+  @media (min-width: 40em) {
+    .form__actions .btn {
+      width: auto;
+      min-width: 12rem;
+    }
+  }
+
+  .btn:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+
+  .form__status {
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius);
+    border-left: 4px solid;
+  }
+
+  .form__status :global(p) {
+    margin: 0;
+  }
+
+  .form__status--success {
+    color: var(--success);
+    background: #eef6f0;
+    border-color: var(--success);
+  }
+
+  .form__status--error {
+    color: var(--error);
+    background: #fdf0f0;
+    border-color: var(--error);
+  }
+
+  .form__status:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .form__dev-warning {
+    margin: 0;
+    padding: var(--space-s);
+    background: #fff6d6;
+    border: 1px dashed #8a6d00;
+    font-size: var(--step--1);
+  }
+
+  .form {
+    --error: #a4161a; /* 7.2:1 on white */
+    --success: #1d5e33; /* 7.6:1 on white */
+  }
+</style>

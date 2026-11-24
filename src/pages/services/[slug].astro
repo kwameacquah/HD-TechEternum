@@ -1,0 +1,174 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { getServices } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const services = await getServices();
+  return services.map((service) => ({ params: { slug: service.id }, props: { service } }));
+}
+
+const { service } = Astro.props;
+const { Content } = await render(service);
+const others = (await getServices()).filter((s) => s.id !== service.id);
+const contactHref = `/contact/?service=${encodeURIComponent(service.id)}`;
+---
+
+<BaseLayout title={service.data.title} description={service.data.seoDescription ?? service.data.summary}>
+  <PageHeader title={service.data.title} intro={service.data.summary}>
+    <nav class="crumbs" aria-label="Breadcrumb" slot="before">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/services/">Services</a></li>
+        <li><span aria-current="page">{service.data.title}</span></li>
+      </ol>
+    </nav>
+  </PageHeader>
+
+  <div class="section">
+    <div class="container layout">
+      <article class="prose">
+        <Content />
+        <p class="disclaimer-note">
+          General information only, not advice. See our <a href="/disclaimer/">disclaimer</a>.
+        </p>
+      </article>
+
+      <aside class="sidebar" aria-label={`${service.data.title} at a glance`}>
+        {
+          service.data.highlights.length > 0 && (
+            <div class="panel">
+              <h2>At a glance</h2>
+              <ul class="checks">
+                {service.data.highlights.map((h) => (
+                  <li>
+                    <Icon name="check" size={20} />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+              <a class="btn btn--primary" href={contactHref}>
+                Ask about this service
+              </a>
+            </div>
+          )
+        }
+        <div class="panel panel--plain">
+          <h2>Other services</h2>
+          <ul class="others">
+            {
+              others.map((s) => (
+                <li>
+                  <a href={`/services/${s.id}/`}>{s.data.title}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <CtaBand
+    heading={`Talk to us about ${service.data.title.toLowerCase()}`}
+    text="Book a consultation and we'll explain how we can help and what it will cost."
+    button={{ label: 'Book a consultation', href: contactHref }}
+  />
+</BaseLayout>
+
+<style>
+  .crumbs {
+    margin-bottom: var(--space-s);
+    font-size: var(--step--1);
+  }
+
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .crumbs li:not(:last-child)::after {
+    content: '/';
+    margin-inline: 0.5rem;
+    color: var(--text-muted);
+  }
+
+  .layout {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  @media (min-width: 60em) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      gap: var(--space-xl);
+    }
+  }
+
+  .panel {
+    padding: var(--space-m);
+    background: var(--bg-warm);
+    border: 1px solid var(--grey-light);
+    border-top: 3px solid var(--wine);
+    border-radius: var(--radius);
+    margin-bottom: var(--space-m);
+  }
+
+  .panel--plain {
+    background: var(--bg);
+  }
+
+  .panel h2 {
+    font-size: var(--step-1);
+  }
+
+  .checks,
+  .others {
+    list-style: none;
+    margin: 0 0 var(--space-m);
+    padding: 0;
+  }
+
+  .checks li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .checks :global(svg) {
+    color: var(--wine);
+    margin-top: 0.2rem;
+  }
+
+  .panel .btn {
+    width: 100%;
+  }
+
+  .others {
+    margin: 0;
+  }
+
+  .others li + li {
+    border-top: 1px solid var(--grey-light);
+  }
+
+  .others a {
+    display: block;
+    padding-block: 0.6rem;
+  }
+
+  .disclaimer-note {
+    margin-top: var(--space-l);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--grey-light);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+</style>

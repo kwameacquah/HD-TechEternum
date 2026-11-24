@@ -1,0 +1,207 @@
+---
+/**
+ * Site header. The mobile menu is a native <details> disclosure,
+ * so it works with no JavaScript and is keyboard/screen-reader friendly.
+ */
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { mainNav } from '../lib/content';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || path.startsWith(href);
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href="/" class="site-header__brand" aria-label="Harleigh Dover, home">
+      <Logo id="logo-header" class="site-header__logo" />
+    </a>
+
+    <!-- Desktop navigation -->
+    <nav class="nav-desktop" aria-label="Main">
+      <ul>
+        {
+          mainNav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="btn btn--primary nav-desktop__cta" href="/contact/">Book a consultation</a>
+    </nav>
+
+    <!-- Mobile navigation -->
+    <details class="nav-mobile">
+      <summary>
+        <span class="nav-mobile__open"><Icon name="menu" size={22} /> Menu</span>
+        <span class="nav-mobile__close"><Icon name="close" size={22} /> Close</span>
+      </summary>
+      <nav class="nav-mobile__panel" aria-label="Main">
+        <ul>
+          <li><a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a></li>
+          {
+            mainNav.map((item) => (
+              <li>
+                <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="btn btn--primary" href="/contact/">Book a consultation</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 10;
+    background: var(--bg);
+    border-bottom: 1px solid var(--grey-light);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    min-height: 80px;
+    padding-block: 0.75rem;
+  }
+
+  .site-header__brand {
+    display: block;
+    flex-shrink: 0;
+    padding: 4px;
+    margin-left: -4px;
+  }
+
+  .site-header__brand :global(.site-header__logo) {
+    width: 150px;
+  }
+
+  /* ----- Mobile menu ----- */
+  .nav-mobile summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--grey);
+    border-radius: var(--radius);
+    color: var(--wine);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .nav-mobile summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .nav-mobile summary span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .nav-mobile__close,
+  .nav-mobile[open] .nav-mobile__open {
+    display: none !important;
+  }
+
+  .nav-mobile[open] .nav-mobile__close {
+    display: inline-flex !important;
+  }
+
+  .nav-mobile__panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: var(--bg);
+    border-bottom: 3px solid var(--wine);
+    box-shadow: var(--shadow);
+    padding: var(--space-s);
+  }
+
+  .nav-mobile__panel ul {
+    list-style: none;
+    margin: 0 0 var(--space-s);
+    padding: 0;
+  }
+
+  .nav-mobile__panel li + li {
+    border-top: 1px solid var(--grey-light);
+  }
+
+  .nav-mobile__panel a:not(.btn) {
+    display: block;
+    padding: 0.85rem 0.25rem;
+    font-size: var(--step-1);
+    font-family: var(--font-serif);
+    text-decoration: none;
+  }
+
+  .nav-mobile__panel a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  .nav-mobile__panel .btn {
+    width: 100%;
+  }
+
+  /* ----- Desktop nav ----- */
+  .nav-desktop {
+    display: none;
+  }
+
+  @media (min-width: 52em) {
+    .site-header__brand :global(.site-header__logo) {
+      width: 180px;
+    }
+
+    .nav-mobile {
+      display: none;
+    }
+
+    .nav-desktop {
+      display: flex;
+      align-items: center;
+      gap: var(--space-m);
+    }
+
+    .nav-desktop ul {
+      display: flex;
+      gap: var(--space-m);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-desktop ul a {
+      display: inline-block;
+      padding: 0.5rem 0.1rem;
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+    }
+
+    .nav-desktop ul a:hover {
+      color: var(--wine);
+      border-bottom-color: var(--grey);
+    }
+
+    .nav-desktop ul a[aria-current='page'] {
+      color: var(--wine);
+      border-bottom-color: var(--wine);
+    }
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+/** Title band at the top of inner pages. */
+interface Props {
+  title: string;
+  intro?: string;
+  eyebrow?: string;
+}
+const { title, intro, eyebrow } = Astro.props;
+---
+
+<div class="page-header lattice-bg">
+  <div class="container">
+    <slot name="before" />
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1>{title}</h1>
+    {intro && <p class="page-header__intro">{intro}</p>}
+    <slot />
+  </div>
+</div>
+
+<style>
+  .page-header {
+    background-color: var(--bg-warm);
+    border-bottom: 1px solid var(--grey-light);
+    padding-block: var(--space-xl) var(--space-l);
+  }
+
+  .page-header h1 {
+    max-width: 22ch;
+  }
+
+  .page-header__intro {
+    max-width: 52ch;
+    font-size: var(--step-1);
+    color: var(--text-muted);
+    margin: 0;
+  }
+</style>

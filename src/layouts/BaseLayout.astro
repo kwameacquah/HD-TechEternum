@@ -1,0 +1,58 @@
+---
+import '@fontsource-variable/noto-serif';
+import '@fontsource-variable/source-sans-3';
+import '../styles/global.css';
+
+import SEO from '../components/SEO.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getSettings } from '../lib/content';
+
+interface Props {
+  /** Page title. The site name is appended unless `fullTitle` is set. */
+  title: string;
+  description: string;
+  fullTitle?: boolean;
+  image?: string;
+  noindex?: boolean;
+}
+
+const { title, description, fullTitle = false, image, noindex } = Astro.props;
+const settings = await getSettings();
+const pageTitle = fullTitle ? title : `${title} | ${settings.name}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#550115" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <SEO
+      title={pageTitle}
+      description={description}
+      siteName={settings.name}
+      image={image}
+      noindex={noindex}
+    />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

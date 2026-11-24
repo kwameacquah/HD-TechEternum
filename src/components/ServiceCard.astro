@@ -1,0 +1,99 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  summary: string;
+  icon: string;
+  href: string;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { title, summary, icon, href, headingLevel: Heading = 'h3' } = Astro.props;
+---
+
+<article class="card">
+  <span class="card__icon"><Icon name={icon} size={30} /></span>
+  <Heading class="card__title">
+    <a href={href}>{title}</a>
+  </Heading>
+  <p>{summary}</p>
+  <span class="card__more" aria-hidden="true">Learn more <Icon name="arrow" size={18} /></span>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-m);
+    background: var(--bg);
+    border: 1px solid var(--grey-light);
+    border-top: 3px solid var(--wine);
+    border-radius: var(--radius);
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+
+  /* Whole card is clickable via the heading link (one link per card for screen readers). */
+  .card:hover {
+    box-shadow: var(--shadow);
+    border-color: var(--grey);
+    border-top-color: var(--wine);
+  }
+
+  .card:focus-within {
+    outline: 3px solid var(--wine);
+    outline-offset: 3px;
+  }
+
+  .card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: var(--space-s);
+    color: var(--wine);
+    background: var(--wine-tint);
+    border: 1px solid var(--grey);
+    border-radius: 50%;
+  }
+
+  .card__title {
+    font-size: var(--step-1);
+    margin-bottom: 0.4em;
+  }
+
+  .card__title a {
+    color: var(--wine);
+    text-decoration: none;
+  }
+
+  .card__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .card__title a:focus-visible {
+    outline: none;
+  }
+
+  .card p {
+    color: var(--text-muted);
+    flex: 1;
+  }
+
+  .card__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    color: var(--wine);
+  }
+
+  .card:hover .card__more {
+    text-decoration: underline;
+  }
+</style>

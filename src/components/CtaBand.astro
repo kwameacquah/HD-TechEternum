@@ -1,0 +1,51 @@
+---
+interface Props {
+  heading: string;
+  text: string;
+  button: { label: string; href: string };
+}
+const { heading, text, button } = Astro.props;
+---
+
+<section class="cta-band on-wine" aria-labelledby="cta-heading">
+  <div class="container cta-band__inner">
+    <div>
+      <h2 id="cta-heading">{heading}</h2>
+      <p>{text}</p>
+    </div>
+    <a class="btn btn--light" href={button.href}>{button.label}</a>
+  </div>
+</section>
+
+<style>
+  .cta-band {
+    background: var(--wine-dark);
+    color: var(--on-wine-muted);
+    padding-block: var(--space-xl);
+    border-bottom: 1px solid rgb(255 255 255 / 0.15);
+  }
+
+  .cta-band__inner {
+    display: grid;
+    gap: var(--space-m);
+    align-items: center;
+  }
+
+  @media (min-width: 52em) {
+    .cta-band__inner {
+      grid-template-columns: 1fr auto;
+      gap: var(--space-l);
+    }
+  }
+
+  .cta-band h2 {
+    color: var(--on-wine);
+    margin-bottom: 0.3em;
+  }
+
+  .cta-band p {
+    font-size: var(--step-1);
+    max-width: 50ch;
+    margin: 0;
+  }
+</style>

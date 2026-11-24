@@ -1,0 +1,17 @@
+---
+/** Shown after a form submission when JavaScript is turned off. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+---
+
+<BaseLayout title="Thank you" description="Your message has been sent." noindex>
+  <PageHeader
+    title="Thank you, your message has been sent"
+    intro="We'll get back to you within one business day."
+  >
+    <div class="btn-group" style="margin-top: var(--space-m)">
+      <a class="btn btn--primary" href="/">Back to the home page</a>
+      <a class="btn btn--secondary" href="/services/">Browse our services</a>
+    </div>
+  </PageHeader>
+</BaseLayout>

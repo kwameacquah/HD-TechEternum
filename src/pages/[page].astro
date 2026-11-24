@@ -1,0 +1,37 @@
+---
+/**
+ * Builds /about/, /privacy-policy/ and /disclaimer/ (and any other Markdown
+ * file added to src/content/pages/) from Markdown.
+ */
+import { getCollection, render } from 'astro:content';
+import ProseLayout from '../layouts/ProseLayout.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({ params: { page: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+const showCta = page.id === 'about';
+---
+
+<ProseLayout
+  title={page.data.title}
+  description={page.data.seoDescription}
+  intro={page.data.intro}
+  lastUpdated={page.data.lastUpdated}
+>
+  <Content />
+  {
+    showCta && (
+      <CtaBand
+        slot="after"
+        heading="Let's talk about your situation"
+        text="Book a no-obligation consultation and we'll tell you how we can help."
+        button={{ label: 'Book a consultation', href: '/contact/' }}
+      />
+    )
+  }
+</ProseLayout>

@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { getServices } from '../../lib/content';
+
+const services = await getServices();
+---
+
+<BaseLayout
+  title="Services"
+  description="Tax preparation, bookkeeping, payroll, tax planning and IRS notice support for individuals and small businesses."
+>
+  <PageHeader
+    title="Our services"
+    intro="Practical tax and accounting help for individuals, families and small businesses, year-round."
+  />
+
+  <section class="section" aria-label="Services">
+    <div class="container">
+      <ul class="card-grid" role="list">
+        {
+          services.map((s) => (
+            <li>
+              <ServiceCard
+                title={s.data.title}
+                summary={s.data.summary}
+                icon={s.data.icon}
+                href={`/services/${s.id}/`}
+                headingLevel="h2"
+              />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand
+    heading="Not sure what you need?"
+    text="Tell us about your situation and we'll point you in the right direction."
+    button={{ label: 'Book a consultation', href: '/contact/' }}
+  />
+</BaseLayout>
+
+<style>
+  .card-grid {
+    display: grid;
+    gap: var(--space-m);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (min-width: 40em) {
+    .card-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64em) {
+    .card-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

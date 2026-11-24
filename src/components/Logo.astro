@@ -1,0 +1,39 @@
+---
+/**
+ * Inline SVG logo. Uses the self-hosted heading font for the wordmark.
+ * variant: "full" (mark + wordmark) or "mark"
+ * tone:    "default" (for light backgrounds) or "light" (for the wine footer)
+ */
+import { BRAND, MARK_W, MARK_H, FULL_H, markMarkup, wordmarkMarkup } from '../lib/logo.mjs';
+
+interface Props {
+  variant?: 'full' | 'mark';
+  tone?: 'default' | 'light';
+  id?: string;
+  class?: string;
+  title?: string;
+}
+
+const { variant = 'full', tone = 'default', id = 'logo', class: className, title } = Astro.props;
+
+const colors =
+  tone === 'light'
+    ? { bar: '#ffffff', truss: '#c9b8bc', text: '#ffffff' }
+    : { bar: BRAND.wine, truss: BRAND.grey, text: BRAND.wine };
+
+const height = variant === 'full' ? FULL_H : MARK_H;
+const inner =
+  markMarkup({ bar: colors.bar, truss: colors.truss, id }) +
+  (variant === 'full' ? wordmarkMarkup({ color: colors.text }) : '');
+---
+
+<svg
+  class={className}
+  viewBox={`0 0 ${MARK_W} ${height}`}
+  xmlns="http://www.w3.org/2000/svg"
+  role={title ? 'img' : undefined}
+  aria-label={title}
+  aria-hidden={title ? undefined : 'true'}
+  focusable="false"
+  set:html={inner}
+/>

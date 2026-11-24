@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import Icon from '../../components/Icon.astro';
+import { getSettings } from '../../lib/content';
+
+const settings = await getSettings();
+---
+
+<BaseLayout
+  title="Contact us"
+  description="Book a consultation with Harleigh Dover. Call, email or send us a message and we'll get back to you within one business day."
+>
+  <PageHeader
+    title="Book a consultation"
+    intro="Tell us a little about what you need and we'll get back to you within one business day."
+  />
+
+  <div class="section">
+    <div class="container layout">
+      <section aria-labelledby="form-heading">
+        <h2 id="form-heading" class="visually-hidden">Send us a message</h2>
+        <ContactForm />
+      </section>
+
+      <aside class="details" aria-labelledby="details-heading">
+        <h2 id="details-heading">Other ways to reach us</h2>
+        <ul>
+          <li>
+            <Icon name="phone" size={22} />
+            <div>
+              <span class="label">Phone</span>
+              <a href={settings.phoneHref}>{settings.phone}</a>
+            </div>
+          </li>
+          <li>
+            <Icon name="mail" size={22} />
+            <div>
+              <span class="label">Email</span>
+              <a href={`mailto:${settings.email}`}>{settings.email}</a>
+            </div>
+          </li>
+          <li>
+            <Icon name="pin" size={22} />
+            <div>
+              <span class="label">Office</span>
+              <address>{settings.address.map((line) => <span>{line}</span>)}</address>
+            </div>
+          </li>
+          <li>
+            <Icon name="clock" size={22} />
+            <div>
+              <span class="label">Hours</span>
+              {settings.hours.map((line) => <span>{line}</span>)}
+            </div>
+          </li>
+        </ul>
+
+        <div class="next">
+          <h3>What happens next</h3>
+          <ol>
+            <li>We reply, usually within one business day.</li>
+            <li>We arrange a short call to understand your needs.</li>
+            <li>We send a clear quote and engagement letter.</li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .layout {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  @media (min-width: 60em) {
+    .layout {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+  }
+
+  .details {
+    align-self: start;
+    padding: var(--space-m);
+    background: var(--bg-warm);
+    border: 1px solid var(--grey-light);
+    border-top: 3px solid var(--wine);
+    border-radius: var(--radius);
+  }
+
+  .details h2 {
+    font-size: var(--step-1);
+  }
+
+  .details ul {
+    list-style: none;
+    margin: 0 0 var(--space-m);
+    padding: 0;
+  }
+
+  .details > ul > li {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 0.75rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--grey-light);
+  }
+
+  .details > ul > li :global(svg) {
+    color: var(--wine);
+    margin-top: 0.2rem;
+  }
+
+  .details > ul > li span,
+  .details address span {
+    display: block;
+  }
+
+  .details address {
+    font-style: normal;
+  }
+
+  .label {
+    font-weight: 600;
+  }
+
+  .next h3 {
+    font-size: var(--step-0);
+  }
+
+  .next ol {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .next li::marker {
+    color: var(--wine);
+    font-weight: 600;
+  }
+</style>
