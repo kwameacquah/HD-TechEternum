@@ -1,38 +1,97 @@
 ---
-/** Title band at the top of inner pages. */
+/** An image-led hero or a compact title band for inner pages. */
 interface Props {
   title: string;
   intro?: string;
   eyebrow?: string;
+  image?: string;
 }
-const { title, intro, eyebrow } = Astro.props;
+const { title, intro, eyebrow, image } = Astro.props;
 ---
 
-<div class="page-header lattice-bg">
-  <div class="container">
+<section class:list={['page-header', { 'page-header--visual': image }]}>
+  {image && <img class="page-header__image" src={image} alt="" fetchpriority="high" />}
+  <div class="page-header__content container">
     <slot name="before" />
     {eyebrow && <p class="eyebrow">{eyebrow}</p>}
     <h1>{title}</h1>
     {intro && <p class="page-header__intro">{intro}</p>}
     <slot />
   </div>
-</div>
+</section>
 
 <style>
   .page-header {
-    background-color: var(--bg-warm);
-    border-bottom: 1px solid var(--grey-light);
-    padding-block: var(--space-xl) var(--space-l);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    overflow: hidden;
+    padding-block: var(--space-xl);
+    background: var(--wine-dark);
+    color: var(--on-wine);
+  }
+
+  .page-header--visual {
+    min-height: 70vh;
+    min-height: 70svh;
+  }
+
+  .page-header--visual::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(29 0 9 / 82%), rgb(29 0 9 / 48%));
+    content: '';
+  }
+
+  .page-header__image {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 47.99em) {
+    .page-header--visual::before {
+      background: rgb(29 0 9 / 66%);
+    }
+
+    .page-header__image {
+      object-position: 77% center;
+    }
+  }
+
+  .page-header__content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .page-header :global(.eyebrow) {
+    color: var(--on-wine-muted);
   }
 
   .page-header h1 {
     max-width: 22ch;
+    color: var(--on-wine);
   }
 
   .page-header__intro {
     max-width: 52ch;
     font-size: var(--step-1);
-    color: var(--text-muted);
+    color: var(--on-wine-muted);
     margin: 0;
+  }
+
+  .page-header :global(.crumbs),
+  .page-header :global(.crumbs a),
+  .page-header :global(.crumbs li:not(:last-child)::after) {
+    color: var(--on-wine-muted);
+  }
+
+  .page-header :global(.updated) {
+    color: var(--on-wine-muted);
   }
 </style>

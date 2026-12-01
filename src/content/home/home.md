@@ -21,10 +21,9 @@ hero:
 # Short trust signals shown in a band under the hero.
 # TODO: replace with your real credentials and memberships. Do not publish any you don't hold.
 credentials:
-  - "TODO: Licensed CPA"
-  - "TODO: IRS Enrolled Agent"
-  - "TODO: QuickBooks ProAdvisor"
-  - "TODO: 15+ years in practice"
+  - "Licensed CPA"
+  - "QuickBooks ProAdvisor"
+  - "15+ years in practice"
 
 services:
   heading: "How we can help"
@@ -46,7 +45,7 @@ whyUs:
       text: "TODO Confirm. You'll know the fee before we start. No surprise invoices."
       icon: check
     - title: "Year-round, not just April"
-      text: "We're here for questions, letters from the IRS and planning conversations all year."
+      text: "We're here for questions and planning conversations all year."
       icon: calendar
     - title: "Secure by default"
       text: "TODO Confirm. Documents are exchanged through a secure client portal, never ordinary email."

@@ -17,6 +17,7 @@ export async function getServices() {
 
 /** Main navigation (header). Footer adds the legal pages. */
 export const mainNav = [
+  { label: 'Home', href: '/' },
   { label: 'Services', href: '/services/' },
   { label: 'About', href: '/about/' },
   { label: 'Contact', href: '/contact/' },

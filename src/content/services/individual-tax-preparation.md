@@ -7,7 +7,6 @@ highlights:
   - Federal and state income tax returns
   - Rental property, investments and side income
   - Prior-year and amended returns
-  - Help with IRS and state letters
 seoDescription: "Personal federal and state tax return preparation for individuals and families. TODO add your city for local search."
 ---
 

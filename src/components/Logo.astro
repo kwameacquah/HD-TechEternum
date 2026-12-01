@@ -1,8 +1,8 @@
 ---
 /**
- * Inline SVG logo. Uses the self-hosted heading font for the wordmark.
+ * Inline SVG logo. The wordmark uses vector outlines.
  * variant: "full" (mark + wordmark) or "mark"
- * tone:    "default" (for light backgrounds) or "light" (for the wine footer)
+ * tone:    "default" (for light backgrounds) or "light" (for dark backgrounds)
  */
 import { BRAND, MARK_W, MARK_H, FULL_H, markMarkup, wordmarkMarkup } from '../lib/logo.mjs';
 
@@ -18,7 +18,7 @@ const { variant = 'full', tone = 'default', id = 'logo', class: className, title
 
 const colors =
   tone === 'light'
-    ? { bar: '#ffffff', truss: '#c9b8bc', text: '#ffffff' }
+    ? { bar: '#ffffff', truss: '#ffffff', text: '#ffffff' }
     : { bar: BRAND.wine, truss: BRAND.grey, text: BRAND.wine };
 
 const height = variant === 'full' ? FULL_H : MARK_H;

@@ -8,9 +8,10 @@ interface Props {
   description: string;
   intro?: string;
   lastUpdated?: Date;
+  image?: string;
 }
 
-const { title, description, intro, lastUpdated } = Astro.props;
+const { title, description, intro, lastUpdated, image } = Astro.props;
 const updated = lastUpdated?.toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'long',
@@ -20,9 +21,10 @@ const updated = lastUpdated?.toLocaleDateString('en-US', {
 ---
 
 <BaseLayout title={title} description={description}>
-  <PageHeader title={title} intro={intro}>
+  <PageHeader title={title} intro={intro} image={image}>
     {lastUpdated && <p class="updated">Last updated: <time datetime={lastUpdated.toISOString().slice(0, 10)}>{updated}</time></p>}
   </PageHeader>
+  <slot name="before-prose" />
   <div class="section">
     <div class="container">
       <article class="prose">

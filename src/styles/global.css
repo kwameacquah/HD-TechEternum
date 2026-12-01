@@ -5,7 +5,7 @@
 
 :root {
   /* Brand */
-  --wine: #550115;          /* primary: headings, buttons, links, footer */
+  --wine: #550115;          /* primary: headings, buttons, links */
   --wine-dark: #3a000e;     /* hover/active on wine */
   --wine-tint: #f6eef0;     /* very light wine wash for highlights */
   --grey: #939292;          /* accents only: borders, icons, dividers (3.1:1, not for text) */

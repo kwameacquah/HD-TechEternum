@@ -4,7 +4,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
-import Logo from '../components/Logo.astro';
 import { getServices, getSettings } from '../lib/content';
 
 const home = await getEntry('home', 'home');
@@ -34,19 +33,25 @@ const jsonLd = {
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
   <!-- Hero -->
-  <section class="hero lattice-bg" aria-labelledby="hero-heading">
+  <section class="hero" aria-labelledby="hero-heading">
+    <img
+      class="hero__image"
+      src="/images/office-hero.jpg"
+      alt=""
+      aria-hidden="true"
+      fetchpriority="high"
+      width="1774"
+      height="887"
+    />
     <div class="container hero__inner">
       <div class="hero__text">
-      {hero.eyebrow && <p class="eyebrow">{hero.eyebrow}</p>}
-      <h1 id="hero-heading">{hero.heading}</h1>
-      <p class="hero__intro">{hero.intro}</p>
-      <div class="btn-group">
-        <a class="btn btn--primary" href={hero.primaryCta.href}>{hero.primaryCta.label}</a>
-        <a class="btn btn--secondary" href={hero.secondaryCta.href}>{hero.secondaryCta.label}</a>
-      </div>
-      </div>
-      <div class="hero__art">
-        <Logo variant="mark" id="logo-hero" />
+        {hero.eyebrow && <p class="eyebrow">{hero.eyebrow}</p>}
+        <h1 id="hero-heading">{hero.heading}</h1>
+        <p class="hero__intro">{hero.intro}</p>
+        <div class="btn-group">
+          <a class="btn btn--light" href={hero.primaryCta.href}>{hero.primaryCta.label}</a>
+          <a class="btn btn--hero-outline" href={hero.secondaryCta.href}>{hero.secondaryCta.label}</a>
+        </div>
       </div>
     </div>
   </section>
@@ -89,6 +94,32 @@ const jsonLd = {
       <p class="section__more">
         <a href="/services/">See all services and how we work</a>
       </p>
+    </div>
+  </section>
+
+  <section class="story-section" aria-labelledby="story-heading">
+    <div class="container story-section__inner">
+      <img
+        src="/images/team-collaboration.jpg"
+        alt="An accountant and a client reviewing paperwork together"
+        loading="lazy"
+        width="1440"
+        height="960"
+      />
+      <div class="story-section__copy">
+        <h2 id="story-heading">Who we help</h2>
+        <div class="story-section__audience">
+          <h3>Individuals and families</h3>
+          <p>Get help preparing your personal return and planning for changes that affect your taxes.</p>
+          <a href="/services/individual-tax-preparation/">Explore individual tax preparation</a>
+        </div>
+        <div class="story-section__audience">
+          <h3>Small businesses</h3>
+          <p>Get support with the books, payroll, and business taxes as your team grows.</p>
+          <a href="/services/business-tax-preparation/">Explore business tax preparation</a>
+        </div>
+        <a class="story-section__about" href="/about/">Get to know Harleigh Dover</a>
+      </div>
     </div>
   </section>
 
@@ -157,46 +188,139 @@ const jsonLd = {
 <style>
   /* ----- Hero ----- */
   .hero {
-    background-color: var(--bg-warm);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: 70vh;
+    min-height: 70svh;
+    overflow: hidden;
     padding-block: var(--space-xl);
+    background: var(--wine-dark);
+    color: var(--on-wine);
   }
 
-  .hero__art {
-    display: none;
+  .hero::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(29 0 9 / 82%), rgb(29 0 9 / 42%));
+    content: '';
   }
 
-  @media (min-width: 64em) {
-    .hero__inner {
-      display: grid;
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-      gap: var(--space-xl);
-      align-items: center;
-    }
+  .hero__image {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 
-    .hero__art {
-      display: block;
-      padding: var(--space-l);
-      background: var(--bg);
-      border: 1px solid var(--grey-light);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-    }
+  .hero__inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
   }
 
   .hero h1 {
     max-width: 20ch;
+    color: var(--on-wine);
+  }
+
+  .hero .eyebrow {
+    color: var(--on-wine-muted);
   }
 
   .hero__intro {
-    max-width: 46ch;
+    max-width: 52ch;
     font-size: var(--step-1);
-    color: var(--text-muted);
+    color: var(--on-wine-muted);
     margin-bottom: var(--space-l);
+  }
+
+  .hero .btn--hero-outline {
+    border: 2px solid var(--on-wine);
+    color: var(--on-wine);
+  }
+
+  .hero .btn--hero-outline:hover {
+    background: var(--on-wine);
+    color: var(--wine);
+  }
+
+  @media (max-width: 47.99em) {
+    .hero::before {
+      background: rgb(29 0 9 / 66%);
+    }
+
+    .hero__image {
+      object-position: 72% center;
+    }
   }
 
   @media (min-width: 52em) {
     .hero {
       padding-block: calc(var(--space-xl) * 1.4);
+    }
+  }
+
+  /* ----- Image-led introduction ----- */
+  .story-section {
+    padding-block: var(--space-xl);
+    background: var(--bg-warm);
+  }
+
+  .story-section__inner {
+    display: grid;
+    gap: var(--space-l);
+    align-items: center;
+  }
+
+  .story-section img {
+    width: 100%;
+    min-height: 16rem;
+    max-height: 34rem;
+    object-fit: cover;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .story-section__copy {
+    max-width: 36rem;
+  }
+
+  .story-section__copy h2 {
+    max-width: 18ch;
+  }
+
+  .story-section__audience {
+    padding-block: var(--space-s);
+    border-top: 1px solid var(--grey-light);
+  }
+
+  .story-section__audience h3 {
+    font-size: var(--step-1);
+  }
+
+  .story-section__audience p {
+    margin-bottom: 0.4rem;
+    color: var(--text-muted);
+  }
+
+  .story-section__about {
+    display: inline-block;
+    margin-top: var(--space-s);
+  }
+
+  .story-section__copy a {
+    font-weight: 600;
+  }
+
+  @media (min-width: 48em) {
+    .story-section__inner {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: var(--space-xl);
     }
   }
 

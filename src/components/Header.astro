@@ -7,8 +7,11 @@ import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { mainNav } from '../lib/content';
 
-const path = Astro.url.pathname;
-const isCurrent = (href: string) => path === href || path.startsWith(href);
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => {
+  const target = href.replace(/\/$/, '') || '/';
+  return path === target || (target !== '/' && path.startsWith(`${target}/`));
+};
 ---
 
 <header class="site-header">
@@ -41,7 +44,6 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
       </summary>
       <nav class="nav-mobile__panel" aria-label="Main">
         <ul>
-          <li><a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a></li>
           {
             mainNav.map((item) => (
               <li>

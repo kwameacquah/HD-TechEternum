@@ -22,7 +22,30 @@ const showCta = page.id === 'about';
   description={page.data.seoDescription}
   intro={page.data.intro}
   lastUpdated={page.data.lastUpdated}
+  image={page.id === 'about' ? '/images/about-hero.jpg' : undefined}
 >
+  {
+    showCta && (
+      <section slot="before-prose" class="about-visual section section--warm" aria-labelledby="about-visual-heading">
+        <div class="container about-visual__grid">
+          <div class="about-visual__copy">
+            <h2 id="about-visual-heading">Get to know Harleigh Dover</h2>
+            <p>
+              Good accounting should make the next decision feel more manageable. We aim to provide
+              careful work, straightforward explanations and a team you can reach.
+            </p>
+          </div>
+          <img
+            src="/images/office-detail.jpg"
+            alt=""
+            loading="lazy"
+            width="1440"
+            height="960"
+          />
+        </div>
+      </section>
+    )
+  }
   <Content />
   {
     showCta && (
@@ -35,3 +58,40 @@ const showCta = page.id === 'about';
     )
   }
 </ProseLayout>
+
+<style>
+  .about-visual__grid {
+    display: grid;
+    gap: var(--space-l);
+    align-items: center;
+  }
+
+  .about-visual__copy {
+    max-width: 36rem;
+  }
+
+  .about-visual__copy h2 {
+    max-width: 18ch;
+  }
+
+  .about-visual__copy p:last-child {
+    margin-bottom: 0;
+    color: var(--text-muted);
+  }
+
+  .about-visual img {
+    width: 100%;
+    min-height: 16rem;
+    max-height: 34rem;
+    object-fit: cover;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  @media (min-width: 48em) {
+    .about-visual__grid {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: var(--space-xl);
+    }
+  }
+</style>
